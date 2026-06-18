@@ -1,0 +1,8 @@
+{
+  "ssh": {
+    "host": "REPLACE_WITH_VPS_HOST",
+    "user": "REPLACE_WITH_VPS_USER",
+    "port": 22,
+    "sshKey": "~/.ssh/your_vps_key"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "tile-studio",
+  "version": "0.1.0",
+  "description": "Local desktop tool to generate, inspect, and publish accessible SVG map tiles.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "license": "GPL-3.0-or-later",
+  "devDependencies": {
+    "electron": "^31.7.7"
+  }
+}

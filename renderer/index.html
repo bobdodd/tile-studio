@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tile Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>Tile Studio</h1>
+      <p class="subtitle">Generate, inspect, and publish accessible SVG map tiles.</p>
+    </div>
+    <div class="region-picker">
+      <label for="region-select">Region</label>
+      <select id="region-select"></select>
+    </div>
+  </header>
+
+  <!-- High-level status, announced to assistive tech (individual log lines are not) -->
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <nav class="tabs" aria-label="Sections">
+    <div role="tablist" aria-label="Sections">
+      <button role="tab" id="tab-tiles" aria-controls="panel-tiles" aria-selected="true">Tiles</button>
+      <button role="tab" id="tab-generate" aria-controls="panel-generate" aria-selected="false" tabindex="-1">Generate</button>
+      <button role="tab" id="tab-publish" aria-controls="panel-publish" aria-selected="false" tabindex="-1">Publish</button>
+      <button role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">Settings</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Tiles ------------------------------------------------------------ -->
+    <section role="tabpanel" id="panel-tiles" aria-labelledby="tab-tiles" class="panel">
+      <h2>Tile inventory <span class="region-tag" id="tiles-region"></span></h2>
+      <div class="toolbar">
+        <button type="button" id="refresh-tiles" class="btn">Refresh</button>
+      </div>
+      <dl class="stats" id="tile-stats">
+        <div><dt>In index</dt><dd id="stat-total">—</dd></div>
+        <div><dt>On disk</dt><dd id="stat-present">—</dd></div>
+        <div><dt>Missing</dt><dd id="stat-missing">—</dd></div>
+        <div><dt>Stale</dt><dd id="stat-stale">—</dd></div>
+      </dl>
+      <p class="hint" id="generator-mtime"></p>
+      <div class="table-wrap">
+        <table id="tiles-table">
+          <caption class="sr-only">Tiles listed in the index, with their location and status</caption>
+          <thead>
+            <tr><th scope="col">Tile</th><th scope="col">Lat</th><th scope="col">Lng</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody id="tiles-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Generate --------------------------------------------------------- -->
+    <section role="tabpanel" id="panel-generate" aria-labelledby="tab-generate" class="panel" hidden>
+      <h2>Generate tiles <span class="region-tag" id="generate-region"></span></h2>
+      <p>Runs the tile generator through the project's Python environment and
+        streams its output.</p>
+      <p class="note" id="generate-note" hidden></p>
+      <div class="toolbar">
+        <button type="button" id="run-generate" class="btn btn-primary">Run generator</button>
+        <button type="button" id="cancel-generate" class="btn" disabled>Stop</button>
+      </div>
+      <label class="log-label" for="generate-log">Generator output</label>
+      <pre id="generate-log" class="log" tabindex="0" aria-label="Generator output"></pre>
+    </section>
+
+    <!-- Publish ---------------------------------------------------------- -->
+    <section role="tabpanel" id="panel-publish" aria-labelledby="tab-publish" class="panel" hidden>
+      <h2>Publish <span class="region-tag" id="publish-region"></span></h2>
+      <p>Uploads this region's <code>tiles/</code> and <code>tile-index.json</code>
+        to its remote path with <code>rsync</code> over SSH. <strong>Always run a
+        dry run first.</strong></p>
+      <dl class="stats">
+        <div><dt>SSH</dt><dd id="pub-ssh">—</dd></div>
+        <div><dt>Remote path</dt><dd id="pub-path">—</dd></div>
+        <div><dt>Served at</dt><dd id="pub-url">—</dd></div>
+      </dl>
+      <div class="toolbar">
+        <button type="button" id="run-dryrun" class="btn">Dry run</button>
+        <button type="button" id="run-publish" class="btn btn-primary">Publish</button>
+        <button type="button" id="cancel-publish" class="btn" disabled>Stop</button>
+      </div>
+      <label class="log-label" for="publish-log">Publish output</label>
+      <pre id="publish-log" class="log" tabindex="0" aria-label="Publish output"></pre>
+    </section>
+
+    <!-- Settings --------------------------------------------------------- -->
+    <section role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" class="panel" hidden>
+      <h2>SSH connection</h2>
+      <p>Shared across all regions. Per-region paths (remote path, served URL,
+        bounds) live in <code>regions.json</code>.</p>
+      <form id="settings-form" class="form">
+        <div class="field">
+          <label for="cfg-host">Host</label>
+          <input type="text" id="cfg-host" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="cfg-user">SSH user</label>
+          <input type="text" id="cfg-user" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="cfg-port">SSH port</label>
+          <input type="number" id="cfg-port" min="1" max="65535">
+        </div>
+        <div class="field">
+          <label for="cfg-key">SSH key path</label>
+          <input type="text" id="cfg-key" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="toolbar">
+          <button type="submit" class="btn btn-primary">Save settings</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
